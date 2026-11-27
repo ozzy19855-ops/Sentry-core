@@ -1,0 +1,20 @@
+{
+  "bundle": {
+    "resources": {
+      "../packaging/windows/wintun.dll": "wintun.dll",
+      "../rules/core.yar": "defaults/rules/core.yar",
+      "../blocklists/default.txt": "defaults/blocklists/default.txt",
+      "../advisories/manifest.json": "defaults/advisories.json"
+    },
+    "windows": {
+      "nsis": {
+        "installMode": "perMachine",
+        "installerHooks": "../packaging/windows/hooks.nsh"
+      },
+      "wix": {
+        "fragmentPaths": ["../packaging/windows/service.wxs"],
+        "componentGroupRefs": ["SentryCoreServiceGroup"]
+      }
+    }
+  }
+}

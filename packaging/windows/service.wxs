@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Fragment>
+    <!-- Referenced from tauri.windows.conf.json so this fragment is linked into the MSI. -->
+    <ComponentGroup Id="SentryCoreServiceGroup" />
+
+    <CustomAction Id="SentryCoreInstallService"
+                  Directory="INSTALLDIR"
+                  ExeCommand="&quot;[INSTALLDIR]sentry-core.exe&quot; service install"
+                  Execute="deferred"
+                  Impersonate="no"
+                  Return="check" />
+
+    <CustomAction Id="SentryCoreRemoveService"
+                  Directory="INSTALLDIR"
+                  ExeCommand="&quot;[INSTALLDIR]sentry-core.exe&quot; service uninstall"
+                  Execute="deferred"
+                  Impersonate="no"
+                  Return="ignore" />
+
+    <InstallExecuteSequence>
+      <Custom Action="SentryCoreRemoveService" Before="RemoveFiles">Installed AND REMOVE="ALL"</Custom>
+      <Custom Action="SentryCoreInstallService" Before="InstallFinalize">NOT REMOVE="ALL"</Custom>
+    </InstallExecuteSequence>
+  </Fragment>
+</Wix>

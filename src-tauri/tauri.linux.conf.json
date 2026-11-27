@@ -1,0 +1,28 @@
+{
+  "bundle": {
+    "linux": {
+      "deb": {
+        "depends": ["nftables", "iproute2"],
+        "files": {
+          "/usr/lib/systemd/system/sentry-core.service": "../packaging/linux/sentry-core.service",
+          "/usr/share/sentry-core/rules/core.yar": "../rules/core.yar",
+          "/usr/share/sentry-core/blocklists/default.txt": "../blocklists/default.txt",
+          "/usr/share/sentry-core/advisories.json": "../advisories/manifest.json"
+        },
+        "postInstallScript": "../packaging/linux/postinst.sh",
+        "preRemoveScript": "../packaging/linux/prerm.sh"
+      },
+      "rpm": {
+        "depends": ["nftables", "iproute"],
+        "files": {
+          "/usr/lib/systemd/system/sentry-core.service": "../packaging/linux/sentry-core.service",
+          "/usr/share/sentry-core/rules/core.yar": "../rules/core.yar",
+          "/usr/share/sentry-core/blocklists/default.txt": "../blocklists/default.txt",
+          "/usr/share/sentry-core/advisories.json": "../advisories/manifest.json"
+        },
+        "postInstallScript": "../packaging/linux/postinst.sh",
+        "preRemoveScript": "../packaging/linux/prerm.sh"
+      }
+    }
+  }
+}

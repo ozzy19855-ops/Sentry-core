@@ -1,0 +1,27 @@
+[Unit]
+Description=SentryCore endpoint protection service
+Documentation=https://github.com/ozzy19855-ops/Sentry-core
+After=local-fs.target network-pre.target
+Wants=network-pre.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/sentry-core run
+# Never leave the machine offline: drop the suite's firewall table whenever the service stops or crashes.
+ExecStopPost=-/bin/sh -c 'nft delete table inet sentry_core 2>/dev/null || true'
+Restart=on-failure
+RestartSec=2
+Environment=SENTRY_LOG=info
+CPUWeight=50
+IOSchedulingClass=best-effort
+IOSchedulingPriority=6
+MemoryMax=256M
+NoNewPrivileges=yes
+ProtectSystem=true
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictRealtime=yes
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target
