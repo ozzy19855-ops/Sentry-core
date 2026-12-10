@@ -1,0 +1,19 @@
+[package]
+name = "user-tools"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+rand.workspace = true
+aes-gcm.workspace = true
+argon2.workspace = true
+zeroize.workspace = true
+rusqlite.workspace = true
+totp-rs.workspace = true
+base64.workspace = true
+uuid.workspace = true

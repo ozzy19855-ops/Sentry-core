@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    name: check (${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            clippy_flags: -D warnings
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            clippy_flags: ""
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+          components: clippy, rustfmt
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Linux system libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf nftables
+
+      - name: Fetch Wintun
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./packaging/windows/fetch-wintun.ps1
+
+      - name: Build frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build protection service
+        run: cargo build -p sentry-core --target ${{ matrix.target }}
+
+      - name: Stage sidecar
+        shell: bash
+        run: bash ./packaging/stage-sidecar.sh ${{ matrix.target }} debug
+
+      - name: rustfmt
+        if: runner.os == 'Linux'
+        run: cargo fmt --all -- --check
+
+      - name: cargo check --workspace
+        run: cargo check --workspace --all-targets --target ${{ matrix.target }}
+
+      - name: clippy
+        run: cargo clippy --workspace --all-targets --target ${{ matrix.target }} -- ${{ matrix.clippy_flags }}
+
+      - name: Unit tests
+        run: cargo test --workspace --exclude sentry-desktop --target ${{ matrix.target }}
+
+      - name: End-to-end self-test (Linux, root)
+        if: runner.os == 'Linux'
+        run: sudo ./target/${{ matrix.target }}/debug/sentry-core selftest
+
+      - name: End-to-end self-test (Windows)
+        if: runner.os == 'Windows'
+        run: ./target/${{ matrix.target }}/debug/sentry-core.exe selftest

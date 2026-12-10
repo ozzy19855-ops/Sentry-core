@@ -1,0 +1,87 @@
+[
+  {
+    "id": "CVE-2024-3094",
+    "package": "xz-utils",
+    "platforms": ["linux"],
+    "versions": ["5.6.0", "5.6.1"],
+    "severity": "critical",
+    "summary": "Backdoored upstream xz/liblzma release that can compromise sshd authentication."
+  },
+  {
+    "id": "CVE-2024-3094",
+    "package": "xz",
+    "platforms": ["linux"],
+    "versions": ["5.6.0", "5.6.1"],
+    "severity": "critical",
+    "summary": "Backdoored upstream xz/liblzma release that can compromise sshd authentication."
+  },
+  {
+    "id": "CVE-2024-3094",
+    "package": "xz-libs",
+    "platforms": ["linux"],
+    "versions": ["5.6.0", "5.6.1"],
+    "severity": "critical",
+    "summary": "Backdoored upstream xz/liblzma release that can compromise sshd authentication."
+  },
+  {
+    "id": "CVE-2024-6387",
+    "package": "openssh-server",
+    "platforms": ["linux"],
+    "introduced": "8.5p1",
+    "fixed": "9.8p1",
+    "severity": "critical",
+    "summary": "regreSSHion: signal-handler race in sshd allowing unauthenticated remote code execution on glibc systems."
+  },
+  {
+    "id": "CVE-2024-6387",
+    "package": "openssh",
+    "platforms": ["linux"],
+    "introduced": "8.5p1",
+    "fixed": "9.8p1",
+    "severity": "critical",
+    "summary": "regreSSHion: signal-handler race in sshd allowing unauthenticated remote code execution on glibc systems."
+  },
+  {
+    "id": "CVE-2021-3156",
+    "package": "sudo",
+    "platforms": ["linux"],
+    "introduced": "1.8.2",
+    "fixed": "1.9.5p2",
+    "severity": "critical",
+    "summary": "Baron Samedit: heap overflow in sudo argument parsing allowing local privilege escalation to root."
+  },
+  {
+    "id": "CVE-2021-4034",
+    "package": "policykit-1",
+    "platforms": ["linux"],
+    "fixed": "0.120",
+    "severity": "critical",
+    "summary": "PwnKit: pkexec out-of-bounds write allowing local privilege escalation to root."
+  },
+  {
+    "id": "CVE-2021-4034",
+    "package": "polkit",
+    "platforms": ["linux"],
+    "fixed": "0.120",
+    "severity": "critical",
+    "summary": "PwnKit: pkexec out-of-bounds write allowing local privilege escalation to root."
+  },
+  {
+    "id": "CVE-2023-38831",
+    "package": "WinRAR",
+    "match_mode": "prefix",
+    "platforms": ["windows"],
+    "fixed": "6.23",
+    "severity": "critical",
+    "summary": "Crafted archives execute code when a user opens a seemingly benign file."
+  },
+  {
+    "id": "CVE-2025-0411",
+    "package": "7-Zip",
+    "match_mode": "prefix",
+    "platforms": ["windows"],
+    "fixed": "24.09",
+    "severity": "warning",
+    "summary": "Mark-of-the-Web is not propagated to files extracted from nested archives."
+  }
+]

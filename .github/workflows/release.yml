@@ -1,0 +1,94 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: build (${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # NSIS .exe installer + .msi
+          - platform: windows-latest
+            target: x86_64-pc-windows-msvc
+          # .AppImage + .deb + .rpm, built against glibc 2.35 for broad distro compatibility
+          - platform: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: release-${{ matrix.target }}
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Linux system libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+
+      - name: Fetch Wintun
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./packaging/windows/fetch-wintun.ps1
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Verify workspace compiles
+        shell: bash
+        run: |
+          cargo build --release -p sentry-core --target ${{ matrix.target }}
+          bash ./packaging/stage-sidecar.sh ${{ matrix.target }} release
+          npm run build
+          cargo check --workspace --target ${{ matrix.target }}
+
+      - name: Build and publish installers
+        uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: SentryCore ${{ github.ref_name }}
+          releaseBody: |
+            **Windows 10/11:** run the `.exe` (NSIS) or `.msi` installer as administrator; the protection service is registered automatically.
+            **Debian/Ubuntu:** `sudo apt install ./SentryCore_*_amd64.deb`
+            **Fedora/RHEL/openSUSE:** `sudo dnf install ./SentryCore-*.x86_64.rpm` (or `zypper install`)
+            **Arch and any other distribution:** run the `.AppImage`, and install the service once with `sentry-core-linux-x86_64.tar.gz`: `sudo ./install.sh`
+          releaseDraft: false
+          prerelease: false
+          args: --target ${{ matrix.target }}
+
+      - name: Publish standalone Linux service bundle
+        if: runner.os == 'Linux'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          bundle=sentry-core-linux-x86_64
+          mkdir -p "dist-service/$bundle/rules" "dist-service/$bundle/blocklists"
+          cp target/${{ matrix.target }}/release/sentry-core packaging/linux/install.sh packaging/linux/fetch-xray.sh "dist-service/$bundle/"
+          cp rules/*.yar "dist-service/$bundle/rules/"
+          cp blocklists/*.txt "dist-service/$bundle/blocklists/"
+          cp advisories/manifest.json "dist-service/$bundle/advisories.json"
+          tar -C dist-service -czf "$bundle.tar.gz" "$bundle"
+          sha256sum "$bundle.tar.gz" > "$bundle.tar.gz.sha256"
+          gh release upload "${{ github.ref_name }}" "$bundle.tar.gz" "$bundle.tar.gz.sha256" --clobber

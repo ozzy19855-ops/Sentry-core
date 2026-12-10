@@ -1,0 +1,45 @@
+[package]
+name = "platform-os"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+shared-ipc.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+nix.workspace = true
+libc.workspace = true
+tun.workspace = true
+
+[target.'cfg(target_os = "windows")'.dependencies]
+notify.workspace = true
+winreg.workspace = true
+wintun.workspace = true
+windows = { workspace = true, features = [
+  "Win32_Foundation",
+  "Win32_Security",
+  "Win32_Security_Authorization",
+  "Win32_Storage_FileSystem",
+  "Win32_System_Threading",
+  "Win32_System_ProcessStatus",
+  "Win32_System_RestartManager",
+  "Win32_System_Rpc",
+  "Win32_System_Memory",
+  "Win32_System_LibraryLoader",
+  "Win32_System_DataExchange",
+  "Win32_System_Ole",
+  "Win32_System_JobObjects",
+  "Win32_Globalization",
+  "Win32_NetworkManagement_IpHelper",
+  "Win32_NetworkManagement_Ndis",
+  "Win32_NetworkManagement_WindowsFilteringPlatform",
+  "Win32_Networking_WinSock",
+  "Win32_UI_WindowsAndMessaging",
+  "Win32_Devices_DeviceAndDriverInstallation",
+  "Win32_Graphics_Gdi",
+] }
